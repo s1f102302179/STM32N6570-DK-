@@ -1,0 +1,294 @@
+/*
+ * usermain.c - μT-Kernel User Main
+ * Working version based on backup - Camera test with LED/Servo control
+ */
+
+#include <tk/tkernel.h>
+#include <tm/tmonitor.h>
+#include <string.h>
+#include "stm32n6xx_hal.h"
+
+/* LED definitions - Use GPIOO and GPIOG from backup */
+#define LED_GREEN_PORT   GPIOO
+#define LED_GREEN_PIN    GPIO_PIN_1
+#define LED_RED_PORT     GPIOG  
+#define LED_RED_PIN      GPIO_PIN_10
+
+/* Initialize LEDs directly */
+static void init_leds(void)
+{
+    GPIO_InitTypeDef GPIO_InitStruct = {0};
+    
+    /* Enable clocks */
+    __HAL_RCC_GPIOO_CLK_ENABLE();
+    __HAL_RCC_GPIOG_CLK_ENABLE();
+    
+    /* Green LED (PO1) */
+    GPIO_InitStruct.Pin = LED_GREEN_PIN;
+    GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_Init(LED_GREEN_PORT, &GPIO_InitStruct);
+    
+    /* Red LED (PG10) - Active Low */
+    GPIO_InitStruct.Pin = LED_RED_PIN;
+    HAL_GPIO_Init(LED_RED_PORT, &GPIO_InitStruct);
+    
+    /* Turn off both LEDs initially */
+    HAL_GPIO_WritePin(LED_GREEN_PORT, LED_GREEN_PIN, GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(LED_RED_PORT, LED_RED_PIN, GPIO_PIN_SET);
+}
+
+/* Initialize PWM for SG90 servo */
+static void init_pwm_sg90(void)
+{
+    /* Enable TIM1 clock */
+    __HAL_RCC_TIM1_CLK_ENABLE();
+    
+    /* Stop timer */
+    TIM1->CR1 &= ~TIM_CR1_CEN;
+    
+    /* Configure for 50Hz */
+    TIM1->PSC = 639;   /* 64MHz/640 = 100kHz */
+    TIM1->ARR = 1999;  /* 100kHz/2000 = 50Hz */
+    
+    /* Set center position (1.5ms = 150) */
+    TIM1->CCR1 = 150;
+    TIM1->CCR3 = 150;
+    
+    /* Configure PWM mode */
+    TIM1->CCMR1 = (6 << 4) | (6 << 12);
+    TIM1->CCMR2 = (6 << 4);
+    
+    /* Enable outputs */
+    TIM1->CCER = TIM_CCER_CC1E | TIM_CCER_CC3E;
+    
+    /* Main Output Enable */
+    TIM1->BDTR |= TIM_BDTR_MOE;
+    
+    /* Start timer */
+    TIM1->CR1 |= TIM_CR1_CEN;
+}
+
+/* Function removed - now using Camera_BootFix_Init and Camera_Workspace3_Test */
+
+/* External test functions */
+extern void Wildlife_System_Init(void);
+extern void Wildlife_System_Process(void);
+extern void Wildlife_Test_Tracking(void);
+
+/* AI Task functions - TEMPORARILY DISABLED */
+/*
+extern ER AI_CreateTask(void);
+extern ER AI_DeleteTask(void);
+extern void AI_Demo_Task(void);
+extern void AI_GetTaskStats(uint32_t *frames, uint32_t *detections, float *fps);
+*/
+
+/* User main task */
+EXPORT INT usermain(void)
+{
+    int servo_position = 150;
+    int servo_direction = 1;
+    int led_state = 0;
+    int counter = 0;
+    
+    /* System initialization */
+    tm_printf((UB*)"\n");
+    tm_printf((UB*)"════════════════════════════════════════\n");
+    tm_printf((UB*)"  STM32N6570-DK System Test\n");
+    tm_printf((UB*)"  Hardware Verification Version\n");
+    tm_printf((UB*)"════════════════════════════════════════\n");
+    
+    /* Initialize HAL */
+    HAL_Init();
+    
+    /* Get system clock */
+    uint32_t core_clock = HAL_RCC_GetHCLKFreq();
+    tm_printf((UB*)"Core Clock: %d Hz\n", core_clock);
+    
+    /* ★★★ AI System Integration Test - TEMPORARILY DISABLED ★★★ */
+    /*
+    tm_printf((UB*)"\n════════════════════════════════════════\n");
+    tm_printf((UB*)"  AI Object Detection System Test\n");
+    tm_printf((UB*)"════════════════════════════════════════\n\n");
+    
+    tm_printf((UB*)"[TEST] Running AI demo...\n");
+    AI_Demo_Task();
+    
+    tm_printf((UB*)"\n[MAIN] Creating AI processing task...\n");
+    ER ercd = AI_CreateTask();
+    if (ercd == E_OK) {
+        tm_printf((UB*)"[MAIN] AI task created successfully\n");
+    } else {
+        tm_printf((UB*)"[MAIN] Failed to create AI task: %d\n", ercd);
+    }
+    */
+    
+    /* Initialize hardware */
+    tm_printf((UB*)"\n[INIT] Hardware initialization\n");
+    
+    /* Add minimal AI test */
+    extern void AI_Test_Minimal(void);
+    tm_printf((UB*)"\n[TEST] Running minimal AI test...\n");
+    AI_Test_Minimal();
+    
+    /* I2C test - RE-ENABLED */
+    extern void I2C_Test_Scan(void);
+    extern void I2C_Test_Communication(void);
+    tm_printf((UB*)"\n[TEST] Testing I2C bus...\n");
+    I2C_Test_Communication();
+    I2C_Test_Scan();
+    
+    /* IMX335 camera detection */
+    extern void Camera_IMX335_Detect(void);
+    extern HAL_StatusTypeDef Camera_IMX335_Init(void);
+    tm_printf((UB*)"\n[CAMERA] Detecting IMX335 sensor...\n");
+    Camera_IMX335_Detect();
+    if (Camera_IMX335_Init() == HAL_OK) {
+        tm_printf((UB*)"[CAMERA] IMX335 initialization successful\n");
+    } else {
+        tm_printf((UB*)"[CAMERA] IMX335 initialization failed\n");
+    }
+    
+    /* Add camera pattern test instead */
+    extern void Camera_Test_Simple(void);
+    tm_printf((UB*)"\n[TEST] Testing camera patterns...\n");
+    Camera_Test_Simple();
+    
+    /* Add wildlife detection demo */
+    extern void Wildlife_Detection_Demo(void);
+    tm_printf((UB*)"\n[DEMO] Wildlife Detection System\n");
+    Wildlife_Detection_Demo();
+    
+    /* Interactive Wildlife Demo */
+    extern void Wildlife_Demo_QuickTest(void);
+    extern void Wildlife_Demo_Interactive(void);
+    tm_printf((UB*)"\n[DEMO] Quick Wildlife Test...\n");
+    Wildlife_Demo_QuickTest();
+    tm_printf((UB*)"\n[DEMO] Starting Interactive Wildlife Detection Demo...\n");
+    Wildlife_Demo_Interactive();
+    
+    /* Real Camera and NPU Integration Test */
+    extern void Wildlife_AI_Component_Test(void);
+    extern void Wildlife_AI_Demo_Complete(void);
+    extern void Real_Camera_AI_Test(void);
+    tm_printf((UB*)"\n[AI SYSTEM] Testing real camera and NPU...\n");
+    Real_Camera_AI_Test();
+    Wildlife_AI_Component_Test();
+    tm_printf((UB*)"\n[AI SYSTEM] Running complete wildlife AI demo...\n");
+    Wildlife_AI_Demo_Complete();
+    
+    /* Complete wildlife system test */
+    extern void Wildlife_System_Init(void);
+    extern void Wildlife_Test_Tracking(void);
+    tm_printf((UB*)"\n[SYSTEM] Complete Wildlife Tracking\n");
+    Wildlife_System_Init();
+    Wildlife_Test_Tracking();
+    
+    init_leds();
+    tm_printf((UB*)"[INIT] LEDs initialized\n");
+    
+    init_pwm_sg90();
+    tm_printf((UB*)"[INIT] PWM initialized\n");
+    
+    /* LED test */
+    tm_printf((UB*)"\n[TEST] LED verification\n");
+    for(int i = 0; i < 3; i++) {
+        /* Green ON, Red ON (active low) */
+        HAL_GPIO_WritePin(LED_GREEN_PORT, LED_GREEN_PIN, GPIO_PIN_SET);
+        HAL_GPIO_WritePin(LED_RED_PORT, LED_RED_PIN, GPIO_PIN_RESET);
+        tm_printf((UB*)"  Blink %d: ON\n", i+1);
+        HAL_Delay(200);
+        
+        /* Both OFF */
+        HAL_GPIO_WritePin(LED_GREEN_PORT, LED_GREEN_PIN, GPIO_PIN_RESET);
+        HAL_GPIO_WritePin(LED_RED_PORT, LED_RED_PIN, GPIO_PIN_SET);
+        tm_printf((UB*)"  Blink %d: OFF\n", i+1);
+        HAL_Delay(200);
+    }
+    tm_printf((UB*)"[TEST] LED test complete\n");
+    
+    /* Camera test - using boot-aware initialization */
+    // extern void Camera_BootFix_Init(void);  // COMMENTED: Function in deleted file
+    // extern void Camera_Workspace3_Test(void);  // COMMENTED: Function in deleted file
+    
+    tm_printf((UB*)"\n[CAMERA TEST] Camera test skipped (files removed)\n");
+    // Camera_BootFix_Init();  /* Handles both BOOT modes */
+    
+    // tm_printf((UB*)"\n[CAMERA TEST] Testing workspace_3 integration...\n");
+    // Camera_Workspace3_Test();
+    
+    /* Wildlife System Initialization - COMMENTED OUT FOR NOW */
+    tm_printf((UB*)"\n[WILDLIFE] Skipping wildlife system (may be blocking)\n");
+    // Camera_Wildlife_Demo();
+    // Wildlife_System_Init();
+    
+    /* Test tracking simulation - COMMENTED OUT */
+    // tm_printf((UB*)"\n[WILDLIFE] Running tracking test\n");
+    // Wildlife_Test_Tracking();
+    
+    /* ★★★ Enter main loop directly ★★★ */
+    tm_printf((UB*)"\n[MAIN] Entering main loop\n");
+    
+    /* Main loop */
+    tm_printf((UB*)"\n[SYSTEM] Starting main loop\n");
+    tm_printf((UB*)"[SYSTEM] You should see:\n");
+    tm_printf((UB*)"  - LEDs blinking every 500ms\n");
+    tm_printf((UB*)"  - Servos sweeping left-right\n");
+    tm_printf((UB*)"  - Status messages every 2 seconds\n\n");
+    
+    while(1) {
+        /* Update counter */
+        counter++;
+        
+        /* LED control (every 5 cycles = 500ms) */
+        if((counter % 5) == 0) {
+            led_state = !led_state;
+            HAL_GPIO_WritePin(LED_GREEN_PORT, LED_GREEN_PIN, 
+                            led_state ? GPIO_PIN_SET : GPIO_PIN_RESET);
+        }
+        
+        /* Servo control */
+        servo_position += (5 * servo_direction);
+        
+        if(servo_position >= 250) {
+            servo_position = 250;
+            servo_direction = -1;
+            HAL_GPIO_WritePin(LED_RED_PORT, LED_RED_PIN, GPIO_PIN_RESET); /* Red ON */
+        } else if(servo_position <= 50) {
+            servo_position = 50;
+            servo_direction = 1;
+            HAL_GPIO_WritePin(LED_RED_PORT, LED_RED_PIN, GPIO_PIN_SET);   /* Red OFF */
+        }
+        
+        /* Update PWM */
+        TIM1->CCR1 = servo_position;
+        TIM1->CCR3 = servo_position;
+        
+        /* Status message every 10 cycles */
+        if((counter % 10) == 0) {
+            tm_printf((UB*)"[%d] LED=%d, Servo=%d\n", 
+                     counter, led_state, servo_position);
+        }
+        
+        /* Heartbeat every 50 cycles */
+        if((counter % 50) == 0) {
+            tm_printf((UB*)"[HEARTBEAT] System running - Counter: %d\n", counter);
+        }
+        
+        /* Reset counter */
+        if(counter >= 1000) {
+            counter = 0;
+            tm_printf((UB*)"[SYSTEM] Counter reset\n");
+        }
+        
+        /* Wildlife system processing - COMMENTED OUT */
+        // Wildlife_System_Process();
+        
+        /* 100ms delay */
+        HAL_Delay(100);
+    }
+    
+    return 0;
+}

@@ -1,0 +1,9 @@
+../Core/Src/imx335_capture.c:42:26:IMX335_WriteReg	32	static
+../Core/Src/imx335_capture.c:56:26:IMX335_ReadReg	32	static
+../Core/Src/imx335_capture.c:73:19:IMX335_Configure	80	static
+../Core/Src/imx335_capture.c:122:19:IMX335_StartStreaming	8	static
+../Core/Src/imx335_capture.c:141:19:IMX335_StopStreaming	8	static
+../Core/Src/imx335_capture.c:150:19:IMX335_CaptureFrame	32	static
+../Core/Src/imx335_capture.c:181:6:IMX335_ConvertYUVtoRGB	56	static
+../Core/Src/imx335_capture.c:203:6:IMX335_GetStats	16	static
+../Core/Src/imx335_capture.c:212:6:IMX335_Test_Capture	24	static

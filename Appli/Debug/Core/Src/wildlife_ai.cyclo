@@ -1,0 +1,9 @@
+../Core/Src/wildlife_ai.c:26:5:wildlife_ai_init	1
+../Core/Src/wildlife_ai.c:49:5:wildlife_ai_run_inference	9
+../Core/Src/wildlife_ai.c:105:6:wildlife_parse_detections	5
+../Core/Src/wildlife_ai.c:128:6:Wildlife_Get_Stats	5
+../Core/Src/wildlife_ai.c:141:6:Wildlife_System_Init	1
+../Core/Src/wildlife_ai.c:154:6:Wildlife_Detection_Demo	3
+../Core/Src/wildlife_ai.c:183:6:Wildlife_Test_Tracking	1
+../Core/Src/wildlife_ai.c:200:5:Wildlife_AI_Get_Status	1
+../Core/Src/wildlife_ai.c:209:6:Wildlife_AI_Reset_Stats	1

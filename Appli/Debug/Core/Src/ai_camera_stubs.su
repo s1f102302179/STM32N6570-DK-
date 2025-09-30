@@ -1,0 +1,8 @@
+../Core/Src/ai_camera_stubs.c:44:19:AI_Init	8	static
+../Core/Src/ai_camera_stubs.c:53:19:AI_ProcessFrame	40	static
+../Core/Src/ai_camera_stubs.c:80:19:Camera_AI_Init	16	static
+../Core/Src/ai_camera_stubs.c:90:19:Camera_AI_CaptureFrame	24	static
+../Core/Src/ai_camera_stubs.c:116:19:Camera_AI_StopStreaming	8	static
+../Core/Src/ai_camera_stubs.c:125:19:Camera_AI_StartStreaming	8	static
+../Core/Src/ai_camera_stubs.c:134:6:Camera_AI_I2C_Scan	8	static
+../Core/Src/ai_camera_stubs.c:143:6:AI_Demo_Task	160	static

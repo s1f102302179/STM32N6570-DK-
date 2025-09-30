@@ -1,0 +1,3 @@
+../Core/Src/camera_imx335_detect.c:26:26:IMX335_ReadReg	32	static
+../Core/Src/camera_imx335_detect.c:46:6:Camera_IMX335_Detect	24	static
+../Core/Src/camera_imx335_detect.c:92:19:Camera_IMX335_Init	8	static

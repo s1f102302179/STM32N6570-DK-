@@ -1,0 +1,3 @@
+../Core/Src/camera_task.c:20:5:Camera_TestI2C	2
+../Core/Src/camera_task.c:39:5:Camera_CreateTasks	1
+../Core/Src/camera_task.c:52:6:Camera_GetStats	5

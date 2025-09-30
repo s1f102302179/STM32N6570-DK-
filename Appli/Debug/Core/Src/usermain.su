@@ -1,0 +1,7 @@
+../Core/Src/usermain.c:90:13:Servo_SetAngle	24	static
+../Core/Src/usermain.c:97:13:Track_Target	24	static
+../Core/Src/usermain.c:121:6:task_wildlife	88	static
+../Core/Src/usermain.c:176:6:task_servo	24	static
+../Core/Src/usermain.c:219:6:task_status	72	static
+../Core/Src/usermain.c:255:6:task_led	24	static
+../Core/Src/usermain.c:288:12:usermain	56	static

@@ -1,0 +1,4 @@
+../Core/Src/npu_inference.c:27:5:NPU_Init	1
+../Core/Src/npu_inference.c:49:6:NPU_Benchmark	4
+../Core/Src/npu_inference.c:90:5:NPU_ProcessFrame	4
+../Core/Src/npu_inference.c:130:6:NPU_GetPerformance	4

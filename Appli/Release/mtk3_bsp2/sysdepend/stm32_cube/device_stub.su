@@ -1,0 +1,2 @@
+../mtk3_bsp2/sysdepend/stm32_cube/device_stub.c:19:11:dev_init_hal_adc	8	static
+../mtk3_bsp2/sysdepend/stm32_cube/device_stub.c:29:11:dev_init_hal_i2c	8	static

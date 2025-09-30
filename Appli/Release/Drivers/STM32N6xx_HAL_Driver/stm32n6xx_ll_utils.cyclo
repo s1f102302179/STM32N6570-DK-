@@ -1,0 +1,10 @@
+../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_ll_rcc.h:5022:26:LL_RCC_PLL1_IsReady	1
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_ll_utils.c:522:13:UTILS_ConfigurePLL1InIntegerMode	1
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_ll_utils.c:540:13:UTILS_ConfigureIC	1
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_ll_utils.c:566:20:UTILS_EnablePLL1AndSwitchSystem	4
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_ll_utils.c:154:6:LL_Init1msTick	1
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_ll_utils.c:171:6:LL_mDelay	3
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_ll_utils.c:221:6:LL_SetSystemCoreClock	1
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_ll_utils.c:247:13:LL_PLL_ConfigSystemClock_HSI	5
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_ll_utils.c:334:13:LL_PLL_ConfigSystemClock_MSI	5
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_ll_utils.c:423:13:LL_PLL_ConfigSystemClock_HSE	6

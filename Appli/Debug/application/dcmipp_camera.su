@@ -1,0 +1,9 @@
+../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_ll_bus.h:1407:22:LL_AHB4_GRP1_EnableClock	24	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/dcmipp_camera.c:18:19:DCMIPP_Camera_Init	16	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/dcmipp_camera.c:48:19:DCMIPP_Start_Capture	16	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/dcmipp_camera.c:76:19:DCMIPP_Stop_Capture	8	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/dcmipp_camera.c:91:10:DCMIPP_Get_Frame_Buffer	4	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/dcmipp_camera.c:97:6:AI_Process_New_Frame	8	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/dcmipp_camera.c:115:6:Update_Camera_Status_LED	16	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/dcmipp_camera.c:127:6:LED_Indicate_Detection	8	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/dcmipp_camera.c:138:6:DCMIPP_Phase1_Test	16	static

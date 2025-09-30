@@ -1,0 +1,70 @@
+/**
+  ******************************************************************************
+  * @file    hal_i2c_stub.c
+  * @brief   Simple I2C HAL stub for testing without actual HAL driver
+  ******************************************************************************
+  */
+
+#include "stm32n6xx_hal.h"
+#include <stdio.h>
+
+/* I2C State definitions */
+typedef enum {
+    HAL_I2C_STATE_RESET    = 0x00U,
+    HAL_I2C_STATE_READY    = 0x20U,
+    HAL_I2C_STATE_BUSY     = 0x24U,
+    HAL_I2C_STATE_ERROR    = 0x03U
+} HAL_I2C_StateTypeDef;
+
+/* Stub implementations */
+HAL_StatusTypeDef HAL_I2C_Init(I2C_HandleTypeDef *hi2c)
+{
+    printf("[I2C_STUB] I2C initialized\n");
+    return HAL_OK;
+}
+
+HAL_StatusTypeDef HAL_I2C_IsDeviceReady(I2C_HandleTypeDef *hi2c, uint16_t DevAddress, 
+                                        uint32_t Trials, uint32_t Timeout)
+{
+    /* Simulate IMX335 at 0x1A */
+    if ((DevAddress >> 1) == 0x1A) {
+        return HAL_OK;  /* Device found */
+    }
+    return HAL_ERROR;  /* No device */
+}
+
+HAL_I2C_StateTypeDef HAL_I2C_GetState(I2C_HandleTypeDef *hi2c)
+{
+    return HAL_I2C_STATE_READY;
+}
+
+HAL_StatusTypeDef HAL_I2C_Master_Transmit(I2C_HandleTypeDef *hi2c, uint16_t DevAddress,
+                                          uint8_t *pData, uint16_t Size, uint32_t Timeout)
+{
+    /* Simulate success for IMX335 */
+    if ((DevAddress >> 1) == 0x1A) {
+        return HAL_OK;
+    }
+    return HAL_ERROR;
+}
+
+HAL_StatusTypeDef HAL_I2C_Master_Receive(I2C_HandleTypeDef *hi2c, uint16_t DevAddress,
+                                         uint8_t *pData, uint16_t Size, uint32_t Timeout)
+{
+    /* Simulate IMX335 chip ID read */
+    if ((DevAddress >> 1) == 0x1A && Size > 0) {
+        pData[0] = 0x35;  /* Fake chip ID */
+        return HAL_OK;
+    }
+    return HAL_TIMEOUT;
+}
+
+HAL_StatusTypeDef HAL_I2CEx_ConfigAnalogFilter(I2C_HandleTypeDef *hi2c, uint32_t AnalogFilter)
+{
+    return HAL_OK;
+}
+
+HAL_StatusTypeDef HAL_I2CEx_ConfigDigitalFilter(I2C_HandleTypeDef *hi2c, uint32_t DigitalFilter)
+{
+    return HAL_OK;
+}

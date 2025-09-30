@@ -1,0 +1,14 @@
+../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_ll_bus.h:1407:22:LL_AHB4_GRP1_EnableClock	8	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/camera_imx335.c:166:19:imx335_write_reg	24	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/camera_imx335.c:177:19:imx335_read_reg	32	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/camera_imx335.c:195:19:imx335_write_array	16	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/camera_imx335.c:277:19:imx335_detect	24	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/camera_imx335.c:221:19:imx335_init	48	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/camera_imx335.c:305:19:imx335_start_streaming	8	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/camera_imx335.c:317:19:imx335_stop_streaming	8	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/camera_imx335.c:261:19:imx335_deinit	8	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/camera_imx335.c:329:19:imx335_set_test_pattern	8	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/camera_imx335.c:338:10:imx335_get_chip_id	16	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/camera_imx335.c:353:6:imx335_dump_registers	48	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/camera_imx335.c:390:19:imx335_set_mode	8	static
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/camera_imx335.c:376:19:imx335_configure_for_ai	32	static

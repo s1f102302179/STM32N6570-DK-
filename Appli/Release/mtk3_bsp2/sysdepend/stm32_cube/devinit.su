@@ -1,0 +1,2 @@
+../mtk3_bsp2/sysdepend/stm32_cube/devinit.c:65:11:knl_start_device	0	static
+../mtk3_bsp2/sysdepend/stm32_cube/devinit.c:140:11:knl_finish_device	8	static

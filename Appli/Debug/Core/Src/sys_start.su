@@ -1,0 +1,5 @@
+../Core/Src/sys_start.c:31:5:tm_putchar	16	static
+../Core/Src/sys_start.c:38:6:tm_putstring	16	static
+../Core/Src/sys_start.c:43:5:tm_printf	272	static
+../Core/Src/sys_start.c:58:6:tm_init	8	static
+../Core/Src/sys_start.c:68:13:knl_start_mtkernel	8	static

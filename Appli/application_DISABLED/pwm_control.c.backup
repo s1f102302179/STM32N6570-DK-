@@ -1,0 +1,171 @@
+/*
+ * pwm_control.c
+ * PWM Control Implementation for STM32N6570-DK
+ * Direct register access implementation - No HAL dependencies
+ */
+
+#include "stm32n6xx_hal.h"
+
+/* PWM state */
+static uint8_t pwm_initialized = 0;
+
+/**
+ * Initialize and Start TIM1 for PWM generation
+ * 50Hz frequency for servo control
+ * CH1 (PE9) for Pan servo
+ * CH3 (PE13) for Tilt servo
+ */
+HAL_StatusTypeDef TIM1_PWM_Start(void)
+{
+    GPIO_InitTypeDef GPIO_InitStruct = {0};
+    
+    /* Already initialized? */
+    if (pwm_initialized) {
+        return HAL_OK;
+    }
+    
+    /* Enable clocks */
+    __HAL_RCC_TIM1_CLK_ENABLE();
+    __HAL_RCC_GPIOE_CLK_ENABLE();
+    
+    /* Configure PWM pins: PE9 (CH1), PE13 (CH3) */
+    GPIO_InitStruct.Pin = GPIO_PIN_9 | GPIO_PIN_13;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    GPIO_InitStruct.Alternate = GPIO_AF1_TIM1;
+    HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
+    
+    /* Direct TIM1 register configuration */
+    /* Stop timer first */
+    TIM1->CR1 = 0;
+    
+    /* Set prescaler: 100MHz / 4000 = 25kHz */
+    TIM1->PSC = 3999;
+    
+    /* Set auto-reload: 25kHz / 500 = 50Hz */
+    TIM1->ARR = 499;
+    
+    /* Configure Channel 1 for PWM Mode 1 */
+    TIM1->CCMR1 &= ~(TIM_CCMR1_OC1M | TIM_CCMR1_CC1S);
+    TIM1->CCMR1 |= (6 << TIM_CCMR1_OC1M_Pos);  /* PWM mode 1 */
+    TIM1->CCMR1 |= TIM_CCMR1_OC1PE;             /* Preload enable */
+    
+    /* Configure Channel 3 for PWM Mode 1 */
+    TIM1->CCMR2 &= ~(TIM_CCMR2_OC3M | TIM_CCMR2_CC3S);
+    TIM1->CCMR2 |= (6 << TIM_CCMR2_OC3M_Pos);  /* PWM mode 1 */
+    TIM1->CCMR2 |= TIM_CCMR2_OC3PE;             /* Preload enable */
+    
+    /* Set initial pulse width (1.5ms = center position) */
+    /* 1.5ms at 25kHz = 37.5 counts */
+    TIM1->CCR1 = 37;  /* Channel 1 */
+    TIM1->CCR3 = 37;  /* Channel 3 */
+    
+    /* Enable outputs */
+    TIM1->CCER = TIM_CCER_CC1E | TIM_CCER_CC3E;
+    
+    /* Enable Main Output (required for TIM1) */
+    TIM1->BDTR |= TIM_BDTR_MOE;
+    
+    /* Enable auto-reload preload */
+    TIM1->CR1 |= TIM_CR1_ARPE;
+    
+    /* Start timer */
+    TIM1->CR1 |= TIM_CR1_CEN;
+    
+    pwm_initialized = 1;
+    return HAL_OK;
+}
+
+/**
+ * Stop TIM1 PWM generation
+ */
+HAL_StatusTypeDef TIM1_PWM_Stop(void)
+{
+    if (!pwm_initialized) {
+        return HAL_OK;
+    }
+    
+    /* Disable outputs */
+    TIM1->CCER &= ~(TIM_CCER_CC1E | TIM_CCER_CC3E);
+    
+    /* Stop timer */
+    TIM1->CR1 &= ~TIM_CR1_CEN;
+    
+    /* Disable Main Output */
+    TIM1->BDTR &= ~TIM_BDTR_MOE;
+    
+    pwm_initialized = 0;
+    return HAL_OK;
+}
+
+/**
+ * Set servo position
+ * @param channel: 1 for Pan (CH1), 3 for Tilt (CH3)
+ * @param pulse_us: Pulse width in microseconds (1000-2000)
+ */
+HAL_StatusTypeDef TIM1_Set_Servo_Position(uint8_t channel, uint16_t pulse_us)
+{
+    uint32_t pulse_value;
+    
+    if (!pwm_initialized) {
+        return HAL_ERROR;
+    }
+    
+    /* Limit pulse width */
+    if (pulse_us < 1000) pulse_us = 1000;
+    if (pulse_us > 2000) pulse_us = 2000;
+    
+    /* Convert microseconds to timer counts */
+    /* Timer runs at 25kHz, period = 500 counts (20ms) */
+    /* 1ms = 25 counts, 2ms = 50 counts */
+    pulse_value = (pulse_us * 25) / 1000;
+    
+    /* Set pulse width for selected channel */
+    switch(channel) {
+        case 1:
+            TIM1->CCR1 = pulse_value;
+            break;
+        case 3:
+            TIM1->CCR3 = pulse_value;
+            break;
+        default:
+            return HAL_ERROR;
+    }
+    
+    return HAL_OK;
+}
+
+/**
+ * Get TIM1 initialization status
+ */
+uint8_t TIM1_PWM_IsInitialized(void)
+{
+    return pwm_initialized;
+}
+
+/**
+ * Deinitialize TIM1 PWM
+ */
+HAL_StatusTypeDef TIM1_PWM_DeInit(void)
+{
+    if (!pwm_initialized) {
+        return HAL_OK;
+    }
+    
+    /* Stop PWM */
+    TIM1_PWM_Stop();
+    
+    /* Reset TIM1 peripheral */
+    __HAL_RCC_TIM1_FORCE_RESET();
+    __HAL_RCC_TIM1_RELEASE_RESET();
+    
+    /* Reset GPIO pins */
+    HAL_GPIO_DeInit(GPIOE, GPIO_PIN_9 | GPIO_PIN_13);
+    
+    /* Disable clock */
+    __HAL_RCC_TIM1_CLK_DISABLE();
+    
+    pwm_initialized = 0;
+    return HAL_OK;
+}

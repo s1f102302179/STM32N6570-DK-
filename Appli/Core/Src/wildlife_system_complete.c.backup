@@ -1,0 +1,217 @@
+/**
+  ******************************************************************************
+  * @file    wildlife_system_complete.c
+  * @brief   Complete wildlife detection and tracking system
+  ******************************************************************************
+  */
+
+#include "stm32n6xx_hal.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* System configuration */
+#define WILDLIFE_TRACKING_ENABLED    1
+#define WILDLIFE_LED_INDICATION      1
+#define WILDLIFE_SERVO_CONTROL       1
+#define WILDLIFE_DEBUG_OUTPUT        1
+
+/* Detection parameters */
+#define MIN_DETECTION_SIZE           0.1f
+#define MAX_DETECTIONS              5
+#define TRACKING_SMOOTHING          0.3f
+
+/* Servo control parameters */
+#define SERVO_CENTER_PAN            150
+#define SERVO_CENTER_TILT           150
+#define SERVO_RANGE                 100
+#define SERVO_SPEED_LIMIT           10
+
+/* System state */
+typedef struct {
+    uint32_t total_frames;
+    uint32_t total_detections;
+    float avg_confidence;
+    uint32_t wildlife_count;
+    uint32_t last_detection_time;
+    int servo_pan_pos;
+    int servo_tilt_pos;
+} Wildlife_System_State_t;
+
+static Wildlife_System_State_t system_state = {0};
+
+/* External handles */
+extern TIM_HandleTypeDef htim1;
+
+/**
+  * @brief Initialize wildlife tracking system
+  */
+void Wildlife_System_Init(void)
+{
+    printf("\n=== Wildlife Tracking System Initialization ===\n");
+    
+    /* Reset system state */
+    memset(&system_state, 0, sizeof(system_state));
+    system_state.servo_pan_pos = SERVO_CENTER_PAN;
+    system_state.servo_tilt_pos = SERVO_CENTER_TILT;
+    
+    /* Center servos */
+    if (WILDLIFE_SERVO_CONTROL) {
+        __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, SERVO_CENTER_PAN);
+        __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, SERVO_CENTER_TILT);
+        printf("[INIT] Servos centered at (%d, %d)\n", 
+               SERVO_CENTER_PAN, SERVO_CENTER_TILT);
+    }
+    
+    /* LED indication */
+    if (WILDLIFE_LED_INDICATION) {
+        /* Flash both LEDs to indicate system ready */
+        for (int i = 0; i < 3; i++) {
+            HAL_GPIO_WritePin(GPIOO, GPIO_PIN_1, GPIO_PIN_SET);   /* Green ON */
+            HAL_GPIO_WritePin(GPIOG, GPIO_PIN_10, GPIO_PIN_RESET); /* Red ON */
+            HAL_Delay(100);
+            HAL_GPIO_WritePin(GPIOO, GPIO_PIN_1, GPIO_PIN_RESET);  /* Green OFF */
+            HAL_GPIO_WritePin(GPIOG, GPIO_PIN_10, GPIO_PIN_SET);   /* Red OFF */
+            HAL_Delay(100);
+        }
+    }
+    
+    printf("[INIT] Wildlife tracking system ready\n");
+    printf("  - Tracking: %s\n", WILDLIFE_TRACKING_ENABLED ? "ENABLED" : "DISABLED");
+    printf("  - LED indication: %s\n", WILDLIFE_LED_INDICATION ? "ENABLED" : "DISABLED");
+    printf("  - Servo control: %s\n", WILDLIFE_SERVO_CONTROL ? "ENABLED" : "DISABLED");
+    printf("=== System Ready ===\n\n");
+}
+
+/**
+  * @brief Process single wildlife frame
+  */
+void Wildlife_System_Process(void)
+{
+    static uint32_t frame_counter = 0;
+    
+    /* Simulate detection (replace with actual AI processing) */
+    int has_detection = (rand() % 100) < 30;  /* 30% chance of detection */
+    
+    frame_counter++;
+    system_state.total_frames++;
+    
+    if (has_detection) {
+        system_state.total_detections++;
+        system_state.last_detection_time = HAL_GetTick();
+        
+        /* Simulate detection position */
+        float x = (float)(rand() % 100) / 100.0f;
+        float y = (float)(rand() % 100) / 100.0f;
+        float confidence = 0.5f + (float)(rand() % 50) / 100.0f;
+        
+        if (WILDLIFE_DEBUG_OUTPUT) {
+            printf("[Frame %lu] Wildlife detected at (%.2f, %.2f) conf=%.2f\n",
+                   frame_counter, x, y, confidence);
+        }
+        
+        /* Update servo tracking */
+        if (WILDLIFE_SERVO_CONTROL && WILDLIFE_TRACKING_ENABLED) {
+            int target_pan = SERVO_CENTER_PAN + (int)((x - 0.5f) * SERVO_RANGE);
+            int target_tilt = SERVO_CENTER_TILT + (int)((y - 0.5f) * SERVO_RANGE);
+            
+            /* Smooth servo movement */
+            system_state.servo_pan_pos += (target_pan - system_state.servo_pan_pos) * TRACKING_SMOOTHING;
+            system_state.servo_tilt_pos += (target_tilt - system_state.servo_tilt_pos) * TRACKING_SMOOTHING;
+            
+            /* Apply limits */
+            if (system_state.servo_pan_pos < 50) system_state.servo_pan_pos = 50;
+            if (system_state.servo_pan_pos > 250) system_state.servo_pan_pos = 250;
+            if (system_state.servo_tilt_pos < 50) system_state.servo_tilt_pos = 50;
+            if (system_state.servo_tilt_pos > 250) system_state.servo_tilt_pos = 250;
+            
+            /* Update servos */
+            __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, system_state.servo_pan_pos);
+            __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, system_state.servo_tilt_pos);
+        }
+        
+        /* LED indication */
+        if (WILDLIFE_LED_INDICATION) {
+            HAL_GPIO_WritePin(GPIOO, GPIO_PIN_1, GPIO_PIN_SET);   /* Green ON */
+            HAL_GPIO_WritePin(GPIOG, GPIO_PIN_10, GPIO_PIN_SET);  /* Red OFF */
+        }
+        
+    } else {
+        /* No detection - slowly return to center */
+        if (WILDLIFE_SERVO_CONTROL && WILDLIFE_TRACKING_ENABLED) {
+            system_state.servo_pan_pos += (SERVO_CENTER_PAN - system_state.servo_pan_pos) * 0.05f;
+            system_state.servo_tilt_pos += (SERVO_CENTER_TILT - system_state.servo_tilt_pos) * 0.05f;
+            
+            __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, system_state.servo_pan_pos);
+            __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, system_state.servo_tilt_pos);
+        }
+        
+        /* LED indication */
+        if (WILDLIFE_LED_INDICATION) {
+            HAL_GPIO_WritePin(GPIOO, GPIO_PIN_1, GPIO_PIN_RESET);  /* Green OFF */
+            HAL_GPIO_WritePin(GPIOG, GPIO_PIN_10, GPIO_PIN_RESET); /* Red ON */
+        }
+    }
+    
+    /* Periodic status report */
+    if (frame_counter % 50 == 0) {
+        float detection_rate = (float)system_state.total_detections / system_state.total_frames * 100.0f;
+        printf("[STATUS] Frames: %lu, Detections: %lu (%.1f%%), Servo: (%d, %d)\n",
+               system_state.total_frames, system_state.total_detections, 
+               detection_rate, system_state.servo_pan_pos, system_state.servo_tilt_pos);
+    }
+}
+
+/**
+  * @brief Test wildlife tracking with simulated movement
+  */
+void Wildlife_Test_Tracking(void)
+{
+    printf("\n=== Wildlife Tracking Test ===\n");
+    printf("Simulating wildlife movement patterns...\n\n");
+    
+    /* Simulate circular movement */
+    for (int angle = 0; angle < 360; angle += 10) {
+        float rad = angle * 3.14159f / 180.0f;
+        float x = 0.5f + 0.3f * cosf(rad);
+        float y = 0.5f + 0.3f * sinf(rad);
+        
+        /* Calculate servo positions */
+        int pan = SERVO_CENTER_PAN + (int)((x - 0.5f) * SERVO_RANGE);
+        int tilt = SERVO_CENTER_TILT + (int)((y - 0.5f) * SERVO_RANGE);
+        
+        /* Update servos */
+        __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, pan);
+        __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, tilt);
+        
+        printf("[TRACK] Angle=%d° Position=(%.2f,%.2f) Servo=(%d,%d)\n",
+               angle, x, y, pan, tilt);
+        
+        /* Visual indication */
+        HAL_GPIO_TogglePin(GPIOO, GPIO_PIN_1);
+        
+        HAL_Delay(50);
+    }
+    
+    /* Return to center */
+    __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, SERVO_CENTER_PAN);
+    __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, SERVO_CENTER_TILT);
+    
+    printf("\n=== Tracking Test Complete ===\n");
+}
+
+/**
+  * @brief Get system statistics
+  */
+void Wildlife_Get_Stats(uint32_t *frames, uint32_t *detections, float *rate)
+{
+    if (frames) *frames = system_state.total_frames;
+    if (detections) *detections = system_state.total_detections;
+    if (rate) {
+        if (system_state.total_frames > 0) {
+            *rate = (float)system_state.total_detections / system_state.total_frames * 100.0f;
+        } else {
+            *rate = 0.0f;
+        }
+    }
+}

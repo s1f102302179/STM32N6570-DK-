@@ -1,0 +1,5 @@
+../Core/Src/wildlife_ai_system.c:64:19:Wildlife_AI_System_Init	8	static
+../Core/Src/wildlife_ai_system.c:111:13:Update_Tracking	32	static
+../Core/Src/wildlife_ai_system.c:141:19:Wildlife_AI_ProcessFrame	600	static
+../Core/Src/wildlife_ai_system.c:210:6:Wildlife_AI_Demo_Complete	32	static
+../Core/Src/wildlife_ai_system.c:270:6:Wildlife_AI_Component_Test	16	static

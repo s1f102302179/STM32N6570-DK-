@@ -1,0 +1,3 @@
+../mtk3_bsp2/sysdepend/stm32_cube/devinit.c:47:10:dev_init_servo_pwm	1
+../mtk3_bsp2/sysdepend/stm32_cube/devinit.c:65:11:knl_start_device	2
+../mtk3_bsp2/sysdepend/stm32_cube/devinit.c:140:11:knl_finish_device	1

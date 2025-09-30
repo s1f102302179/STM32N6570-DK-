@@ -1,0 +1,86 @@
+# μT-Kernel 3.0 BSP2 for STM32N6570-DK
+# Project-specific gitignore
+
+# Build directories and files
+Debug/
+Release/
+build/
+
+# Object files
+*.o
+*.obj
+*.elf
+*.map
+
+# Dependency files
+*.d
+
+# Static analysis files
+*.cyclo
+*.su
+
+# Linker output
+*.ilk
+*.pdb
+*.exp
+
+# Libraries
+*.lib
+*.a
+*.la
+*.lo
+
+# Executables
+*.exe
+*.out
+*.app
+*.hex
+*.bin
+
+# STM32CubeIDE specific
+.settings/
+.metadata/
+.launches/
+RemoteSystemsTempFiles/
+
+# Backup files
+*.bak
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# IDE specific files
+.cproject
+.project
+*.launch
+
+# Temporary files
+*.tmp
+*.temp
+.unused
+*.unused
+
+# Log files
+*.log
+
+# Core dumps
+core
+*.core
+
+# Debug information
+*.dSYM/
+*.su
+*.idb
+*.pdb
+
+# Archives
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.rar
+*.tar
+*.zip

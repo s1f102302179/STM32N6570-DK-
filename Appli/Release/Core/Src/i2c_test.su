@@ -1,0 +1,2 @@
+../Core/Src/i2c_test.c:17:6:I2C_Test_Scan	32	static
+../Core/Src/i2c_test.c:54:6:I2C_Test_Communication	24	static

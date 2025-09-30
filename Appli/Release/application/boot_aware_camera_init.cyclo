@@ -1,0 +1,4 @@
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/boot_aware_camera_init.c:18:13:detect_boot_mode	2
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/boot_aware_camera_init.c:36:19:init_camera_boot_aware	5
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/boot_aware_camera_init.c:112:6:i2c_bus_recovery	2
+C:/Users/amon/STM32CubeIDE/workspace_3/0909/Appli/application/boot_aware_camera_init.c:153:6:test_camera_all_modes	4

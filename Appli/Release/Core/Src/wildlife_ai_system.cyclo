@@ -1,0 +1,4 @@
+../Core/Src/wildlife_ai_system.c:64:19:Wildlife_AI_System_Init	3
+../Core/Src/wildlife_ai_system.c:141:19:Wildlife_AI_ProcessFrame	7
+../Core/Src/wildlife_ai_system.c:210:6:Wildlife_AI_Demo_Complete	5
+../Core/Src/wildlife_ai_system.c:270:6:Wildlife_AI_Component_Test	2

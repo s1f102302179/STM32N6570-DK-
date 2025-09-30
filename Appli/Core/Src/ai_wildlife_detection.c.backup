@@ -1,0 +1,184 @@
+/**
+  ******************************************************************************
+  * @file    ai_wildlife_detection.c
+  * @brief   Wildlife detection using NPU (based on STM32N6 Object Detection)
+  ******************************************************************************
+  */
+
+#include "ai_integration.h"
+#include "camera_ai_interface.h"
+#include "stm32n6xx_hal.h"
+#include <stdio.h>
+#include <string.h>
+
+/* Detection thresholds */
+#define WILDLIFE_CONFIDENCE_THRESHOLD   0.5f
+#define DEER_CLASS_ID                  0
+#define PERSON_CLASS_ID                1
+
+/* Wildlife detection structure */
+typedef struct {
+    float x, y, width, height;
+    float confidence;
+    int class_id;
+    char class_name[32];
+} Wildlife_Detection_t;
+
+/* Function prototype - Wildlife_Track defined later in this file */
+static void Wildlife_Track(Wildlife_Detection_t *detection);
+
+/**
+  * @brief Convert person detection to wildlife detection
+  * @note This is a temporary solution until proper wildlife model is available
+  */
+static void Convert_To_Wildlife(AI_Detection_t *detection, Wildlife_Detection_t *wildlife)
+{
+    wildlife->x = detection->x;
+    wildlife->y = detection->y;
+    wildlife->width = detection->width;
+    wildlife->height = detection->height;
+    wildlife->confidence = detection->confidence;
+    
+    /* Analyze aspect ratio for wildlife classification */
+    float aspect_ratio = wildlife->width / wildlife->height;
+    
+    /* Wildlife typically has different aspect ratios than humans */
+    if (aspect_ratio > 1.2f && aspect_ratio < 1.8f) {
+        /* Horizontal shape - likely a deer or similar animal */
+        wildlife->class_id = DEER_CLASS_ID;
+        strcpy(wildlife->class_name, "Deer");
+        wildlife->confidence *= 1.2f;  /* Boost confidence for deer-like shapes */
+    } else if (aspect_ratio < 0.8f) {
+        /* Vertical shape - could be standing bear or human */
+        wildlife->class_id = PERSON_CLASS_ID;
+        strcpy(wildlife->class_name, "Unknown");
+        wildlife->confidence *= 0.7f;  /* Reduce confidence for unclear shapes */
+    } else {
+        /* Default to deer for this demo */
+        wildlife->class_id = DEER_CLASS_ID;
+        strcpy(wildlife->class_name, "Wildlife");
+    }
+    
+    /* Clamp confidence to 0-1 range */
+    if (wildlife->confidence > 1.0f) {
+        wildlife->confidence = 1.0f;
+    }
+}
+
+/**
+  * @brief Process frame for wildlife detection
+  */
+HAL_StatusTypeDef Wildlife_ProcessFrame(Camera_Frame_t *frame, 
+                                       Wildlife_Detection_t *detections,
+                                       uint32_t max_detections,
+                                       uint32_t *num_detections)
+{
+    AI_Detection_t ai_detections[10];
+    uint32_t ai_num_det;
+    HAL_StatusTypeDef status;
+    
+    /* Use standard AI processing */
+    status = AI_ProcessFrame(frame, ai_detections, 10, &ai_num_det);
+    if (status != HAL_OK) {
+        return status;
+    }
+    
+    /* Convert to wildlife detections */
+    *num_detections = (ai_num_det > max_detections) ? max_detections : ai_num_det;
+    
+    for (uint32_t i = 0; i < *num_detections; i++) {
+        Convert_To_Wildlife(&ai_detections[i], &detections[i]);
+        
+        /* Print detection */
+        printf("[WILDLIFE] %s detected at (%.2f, %.2f) size=(%.2f, %.2f) conf=%.2f\n",
+               detections[i].class_name,
+               detections[i].x, detections[i].y,
+               detections[i].width, detections[i].height,
+               detections[i].confidence);
+    }
+    
+    /* Control servo to track wildlife */
+    if (*num_detections > 0) {
+        Wildlife_Track(&detections[0]);
+    }
+    
+    return HAL_OK;
+}
+
+/**
+  * @brief Track wildlife with servo
+  */
+static void Wildlife_Track(Wildlife_Detection_t *detection)
+{
+    extern TIM_HandleTypeDef htim1;
+    
+    /* Calculate servo positions based on detection center */
+    float center_x = detection->x + detection->width / 2.0f;
+    float center_y = detection->y + detection->height / 2.0f;
+    
+    /* Map to servo range (50-250 = 0.5ms to 2.5ms pulse) */
+    uint32_t pan_servo = 150 + (int)(100 * (center_x - 0.5f));
+    uint32_t tilt_servo = 150 + (int)(100 * (center_y - 0.5f));
+    
+    /* Limit servo range */
+    if (pan_servo < 50) pan_servo = 50;
+    if (pan_servo > 250) pan_servo = 250;
+    if (tilt_servo < 50) tilt_servo = 50;
+    if (tilt_servo > 250) tilt_servo = 250;
+    
+    /* Update servo positions */
+    __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, pan_servo);
+    __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, tilt_servo);
+    
+    printf("[TRACK] Servo Pan=%lu, Tilt=%lu\n", pan_servo, tilt_servo);
+}
+
+/**
+  * @brief Wildlife detection demo
+  */
+void Wildlife_Detection_Demo(void)
+{
+    Camera_Frame_t frame;
+    Wildlife_Detection_t detections[5];
+    uint32_t num_detections;
+    Camera_Config_t config = {
+        .width = 480,
+        .height = 480,
+        .fps = 10,
+        .pixel_format = CAMERA_PIXEL_FORMAT_RGB888,
+        .flip_mode = 0
+    };
+    
+    printf("\n=== Wildlife Detection Demo ===\n");
+    
+    /* Initialize camera */
+    if (Camera_AI_Init(&config) != HAL_OK) {
+        printf("[ERROR] Camera init failed\n");
+        return;
+    }
+    
+    /* Run 10 detection cycles */
+    for (int i = 0; i < 10; i++) {
+        printf("\n[Frame %d]\n", i+1);
+        
+        /* Capture frame */
+        if (Camera_AI_CaptureFrame(&frame, 1000) == HAL_OK) {
+            /* Process for wildlife */
+            if (Wildlife_ProcessFrame(&frame, detections, 5, &num_detections) == HAL_OK) {
+                if (num_detections > 0) {
+                    /* Green LED for detection */
+                    HAL_GPIO_WritePin(GPIOO, GPIO_PIN_1, GPIO_PIN_SET);
+                    printf("  Wildlife detected: %lu animals\n", (unsigned long)num_detections);
+                } else {
+                    /* Red LED for no detection */
+                    HAL_GPIO_WritePin(GPIOG, GPIO_PIN_10, GPIO_PIN_RESET);
+                    printf("  No wildlife detected\n");
+                }
+            }
+        }
+        
+        HAL_Delay(500);
+    }
+    
+    printf("\n=== Demo Complete ===\n");
+}
